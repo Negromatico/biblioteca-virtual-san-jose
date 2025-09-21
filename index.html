@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biblioteca Virtual SAN JOSE</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-book-open"></i>
+                    <h1>Biblioteca SAN JOSE</h1>
+                </div>
+                <nav class="nav" id="mainNav">
+                    <a href="#inicio" class="nav-link active">Inicio</a>
+                    <a href="#catalogo" class="nav-link">Catálogo</a>
+                    <a href="#mis-prestamos" class="nav-link" id="misPrestamosLink" style="display: none;">Mis Préstamos</a>
+                    <a href="#reportes" class="nav-link" id="reportesLink" style="display: none;">Reportes</a>
+                </nav>
+                <div class="auth-buttons">
+                    <button class="btn btn-outline" id="loginBtn">Iniciar Sesión</button>
+                    <button class="btn btn-primary" id="registerBtn">Registrarse</button>
+                    <div class="user-menu" id="userMenu" style="display: none;">
+                        <span class="user-name" id="userName"></span>
+                        <button class="btn btn-outline" id="logoutBtn">Cerrar Sesión</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <!-- Home Section -->
+        <section id="inicio" class="section active">
+            <div class="container">
+                <!-- Vista para usuarios normales (estudiantes, docentes, no logueados) -->
+                <div class="hero-user" id="heroUser">
+                    <div class="hero-content">
+                        <h2>Bienvenido a la Biblioteca Virtual SAN JOSE</h2>
+                        <p>Descubre nuestra colección de libros y gestiona tus préstamos de manera fácil y eficiente</p>
+                    </div>
+                    
+                    <!-- Carrusel de libros destacados -->
+                    <div class="featured-books">
+                        <h3>Libros Destacados</h3>
+                        <div class="books-carousel">
+                            <button class="carousel-btn prev" id="carouselPrev">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <div class="carousel-container">
+                                <div class="carousel-track" id="carouselTrack">
+                                    <!-- Los libros se cargarán aquí dinámicamente -->
+                                </div>
+                            </div>
+                            <button class="carousel-btn next" id="carouselNext">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vista para administradores (bibliotecarios) -->
+                <div class="hero-admin" id="heroAdmin" style="display: none;">
+                    <h2>Panel de Administración - Biblioteca Virtual</h2>
+                    <p>Gestiona el sistema de biblioteca y supervisa las actividades</p>
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <i class="fas fa-book"></i>
+                            <span class="stat-number" id="totalLibros">20</span>
+                            <span class="stat-label">Libros Disponibles</span>
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-users"></i>
+                            <span class="stat-number" id="totalUsuarios">0</span>
+                            <span class="stat-label">Usuarios Registrados</span>
+                        </div>
+                        <div class="stat">
+                            <i class="fas fa-bookmark"></i>
+                            <span class="stat-number" id="prestamosActivos">0</span>
+                            <span class="stat-label">Préstamos Activos</span>
+                        </div>
+                    </div>
+                    <div class="admin-quick-actions">
+                        <button class="btn btn-primary" onclick="showSection('reportes')">
+                            <i class="fas fa-chart-bar"></i> Ver Reportes
+                        </button>
+                        <button class="btn btn-outline" onclick="showSection('catalogo')">
+                            <i class="fas fa-books"></i> Gestionar Catálogo
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Catalog Section -->
+        <section id="catalogo" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Catálogo de Libros</h2>
+                    <div class="catalog-controls">
+                        <div class="search-filters">
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchInput" placeholder="Buscar por título, autor o categoría...">
+                            </div>
+                            <select id="categoryFilter" class="filter-select">
+                                <option value="">Todas las categorías</option>
+                                <option value="Ficción">Ficción</option>
+                                <option value="Ciencia">Ciencia</option>
+                                <option value="Historia">Historia</option>
+                                <option value="Tecnología">Tecnología</option>
+                                <option value="Literatura">Literatura</option>
+                                <option value="Filosofía">Filosofía</option>
+                                <option value="Arte">Arte</option>
+                                <option value="Biografía">Biografía</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" id="addBookBtn" style="display: none;">
+                            <i class="fas fa-plus"></i> Agregar Libro
+                        </button>
+                    </div>
+                </div>
+                <div class="books-grid" id="booksGrid">
+                    <!-- Books will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- My Loans Section -->
+        <section id="mis-prestamos" class="section">
+            <div class="container">
+                <div class="section-header">
+                    <h2>Mis Préstamos</h2>
+                    <button class="btn btn-primary" onclick="reloadUserLoans()" id="reloadLoansBtn">
+                        <i class="fas fa-sync-alt"></i> Actualizar
+                    </button>
+                </div>
+                <div class="loans-container" id="loansContainer">
+                    <!-- User loans will be loaded here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reportes" class="section">
+            <div class="container">
+                <h2>Reportes de Préstamos</h2>
+                <div class="reports-container" id="reportsContainer">
+                    <!-- Reports will be loaded here -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Iniciar Sesión</h3>
+                <button class="close-btn" id="closeLoginModal">&times;</button>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail">Correo Electrónico</label>
+                    <input type="email" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Contraseña</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Iniciar Sesión</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Registrarse</h3>
+                <button class="close-btn" id="closeRegisterModal">&times;</button>
+            </div>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="registerName">Nombre Completo</label>
+                    <input type="text" id="registerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail">Correo Electrónico</label>
+                    <input type="email" id="registerEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword">Contraseña</label>
+                    <input type="password" id="registerPassword" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="registerRole">Tipo de Usuario</label>
+                    <select id="registerRole" required>
+                        <option value="">Seleccionar tipo</option>
+                        <option value="estudiante">Estudiante</option>
+                        <option value="docente">Docente</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Registrarse</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Book Details Modal -->
+    <div class="modal" id="bookModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="bookModalTitle">Detalles del Libro</h3>
+                <button class="close-btn" id="closeBookModal">&times;</button>
+            </div>
+            <div class="book-details" id="bookDetails">
+                <!-- Book details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Book Modal (Admin Only) -->
+    <div class="modal" id="addBookModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Agregar Nuevo Libro</h3>
+                <button class="close-btn" id="closeAddBookModal">&times;</button>
+            </div>
+            <form id="addBookForm">
+                <div class="form-group">
+                    <label for="bookTitle">Título del Libro</label>
+                    <input type="text" id="bookTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="bookAuthor">Autor</label>
+                    <input type="text" id="bookAuthor" required>
+                </div>
+                <div class="form-group">
+                    <label for="bookCategory">Categoría</label>
+                    <select id="bookCategory" required>
+                        <option value="">Seleccionar categoría</option>
+                        <option value="Ficción">Ficción</option>
+                        <option value="Ciencia">Ciencia</option>
+                        <option value="Historia">Historia</option>
+                        <option value="Tecnología">Tecnología</option>
+                        <option value="Literatura">Literatura</option>
+                        <option value="Filosofía">Filosofía</option>
+                        <option value="Arte">Arte</option>
+                        <option value="Biografía">Biografía</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="bookDescription">Descripción</label>
+                    <textarea id="bookDescription" rows="3" placeholder="Descripción del libro (opcional)"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="bookISBN">ISBN</label>
+                    <input type="text" id="bookISBN" placeholder="ISBN (opcional)">
+                </div>
+                <div class="form-group">
+                    <label for="bookCopies">Número de Copias</label>
+                    <input type="number" id="bookCopies" min="1" max="10" value="3" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline" id="cancelAddBook">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Agregar Libro
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="loading" id="loading" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Scripts -->
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
